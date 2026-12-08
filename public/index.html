@@ -3,15 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>L3V1 // KYOKA SUIGETSU</title>
+  <title>LEVI // KYOKA SUIGETSU</title>
   <script src="/socket.io/socket.io.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Orbitron:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Syne:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --primary: #a855f7;
-      --crimson: #e11d48;
-      --glass: rgba(15, 10, 25, 0.78);
-      --border: rgba(168, 85, 247, 0.35);
+      --emerald: #10b981;
+      --emerald-glow: #6ee7b7;
+      --amber: #f59e0b;
+      --amber-glow: #fde68a;
+      --violet: #a855f7;
+      --rose: #fb7185;
+      --bg-void: #04080a;
+      --panel-bg: rgba(9, 17, 22, 0.82);
+      --card-bg: rgba(15, 27, 34, 0.74);
+      --border-main: rgba(16, 185, 129, 0.34);
+      --border-accent: rgba(245, 158, 11, 0.45);
     }
 
     * {
@@ -21,292 +28,601 @@
     }
 
     body {
-      font-family: 'Poppins', sans-serif;
-      color: #f3e8ff;
+      font-family: 'Space Grotesk', sans-serif;
+      color: #ecfdf5;
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 18px;
-      background-color: #07040d;
+      background: var(--bg-void);
       overflow-x: hidden;
       position: relative;
     }
 
-    .bg-wallpaper {
+    .bg-scene {
       position: fixed;
       inset: 0;
-      background: linear-gradient(to bottom, rgba(7, 4, 13, 0.72), rgba(7, 4, 13, 0.88)),
+      background:
+        radial-gradient(circle at 15% 18%, rgba(16, 185, 129, 0.22), transparent 48%),
+        radial-gradient(circle at 85% 22%, rgba(245, 158, 11, 0.18), transparent 50%),
+        radial-gradient(circle at 50% 88%, rgba(168, 85, 247, 0.16), transparent 55%),
+        linear-gradient(180deg, rgba(4, 8, 10, 0.66) 0%, rgba(4, 8, 10, 0.92) 100%),
         url('https://wallpaperaccess.com/full/1111458.jpg') center/cover no-repeat;
       z-index: -2;
-      animation: slowZoom 18s infinite alternate ease-in-out;
+      animation: sceneDrift 22s infinite alternate ease-in-out;
     }
 
-    .reiatsu-aura {
+    @keyframes sceneDrift {
+      0% { transform: scale(1) translateY(0); }
+      100% { transform: scale(1.08) translateY(-10px); }
+    }
+
+    .mesh-lines {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 35%, rgba(168, 85, 247, 0.22), rgba(225, 29, 72, 0.08) 45%, transparent 75%);
+      background-image:
+        linear-gradient(rgba(16, 185, 129, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 158, 11, 0.04) 1px, transparent 1px);
+      background-size: 30px 30px;
       z-index: -1;
       pointer-events: none;
     }
 
-    @keyframes slowZoom {
-      from { transform: scale(1); }
-      to { transform: scale(1.08); }
+    /* Unique Prism Loader */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #09181d 0%, #030608 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    #preloader.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .prism-loader {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .halo-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--emerald-glow);
+      border-left-color: var(--amber);
+      animation: spinRing 1.5s linear infinite;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.25);
+    }
+
+    .halo-ring.inner {
+      inset: 18px;
+      border-top-color: transparent;
+      border-left-color: transparent;
+      border-bottom-color: var(--violet);
+      border-right-color: var(--amber-glow);
+      animation: spinRingReverse 2.1s linear infinite;
+    }
+
+    .levi-monogram {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--amber-glow);
+      text-shadow: 0 0 14px rgba(245, 158, 11, 0.65);
+    }
+
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    @keyframes spinRingReverse { to { transform: rotate(-360deg); } }
+
+    .loader-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      background: linear-gradient(90deg, var(--emerald-glow), var(--amber-glow), #e9d5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .loader-track {
+      width: 210px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .loader-track span {
+      display: block;
+      height: 100%;
+      width: 45%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--amber), var(--violet));
+      animation: trackMove 1.3s ease-in-out infinite;
+    }
+
+    @keyframes trackMove {
+      0% { transform: translateX(-110%); width: 45%; }
+      50% { width: 75%; }
+      100% { transform: translateX(220%); width: 45%; }
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 22px 14px 36px;
     }
 
     .panel {
-      width: 100%;
-      max-width: 520px;
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 0 35px rgba(168, 85, 247, 0.18);
+      background: var(--panel-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-main);
+      border-radius: 24px;
+      padding: 22px 18px;
+      box-shadow:
+        0 16px 48px rgba(0, 0, 0, 0.6),
+        0 0 32px rgba(16, 185, 129, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .header {
       text-align: center;
-      margin-bottom: 18px;
-      border-bottom: 1px solid rgba(168, 85, 247, 0.2);
       padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .title {
-      font-family: 'Cinzel', serif;
-      font-size: 1.55rem;
+    .brand-name {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.85rem;
       font-weight: 900;
-      letter-spacing: 2px;
-      color: #fff;
-      text-shadow: 0 0 14px rgba(168, 85, 247, 0.8);
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #ffffff 0%, var(--emerald-glow) 45%, var(--amber-glow) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.25));
     }
 
-    .subtitle {
-      font-family: 'Orbitron', sans-serif;
+    .brand-sub {
+      font-family: 'Syne', sans-serif;
       font-size: 0.72rem;
-      color: #c084fc;
-      letter-spacing: 2px;
-      margin-top: 4px;
+      font-weight: 700;
+      letter-spacing: 2.8px;
+      color: var(--amber-glow);
+      margin-top: 5px;
     }
 
-    .status-bar {
+    /* Music Player: Lay All Your Love On Me */
+    .vibe-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 15px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(245, 158, 11, 0.12));
+      border: 1px solid var(--border-accent);
+    }
+
+    .vibe-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 16px;
+      width: 18px;
+      flex-shrink: 0;
+    }
+
+    .bars i {
+      display: block;
+      width: 3.5px;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--amber-glow);
+    }
+
+    .bars.active i:nth-child(1) { animation: wave 0.7s infinite ease-in-out; }
+    .bars.active i:nth-child(2) { animation: wave 0.55s 0.12s infinite ease-in-out; }
+    .bars.active i:nth-child(3) { animation: wave 0.8s 0.05s infinite ease-in-out; }
+    .bars.active i:nth-child(4) { animation: wave 0.65s 0.2s infinite ease-in-out; }
+
+    @keyframes wave {
+      0%, 100% { height: 4px; }
+      50% { height: 16px; }
+    }
+
+    .track-info { overflow: hidden; }
+    .track-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-sub {
+      font-size: 0.69rem;
+      color: var(--emerald-glow);
+    }
+
+    .vibe-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--amber-glow);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .status-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--card-bg);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      font-size: 0.85rem;
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
     }
 
     .badge {
-      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.75rem;
-      background: rgba(225, 29, 72, 0.2);
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(251, 113, 133, 0.15);
       color: #fda4af;
-      border: 1px solid rgba(225, 29, 72, 0.45);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+    }
+
+    .badge::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rose);
     }
 
     .badge.online {
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-glow);
+      border-color: rgba(16, 185, 129, 0.48);
     }
 
-    .section {
-      margin-bottom: 16px;
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(10, 6, 18, 0.65);
-      border: 1px solid rgba(168, 85, 247, 0.2);
+    .badge.online::before {
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
     }
 
-    .section-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.78rem;
-      color: #e9d5ff;
-      margin-bottom: 10px;
-      letter-spacing: 1px;
+    .card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      color: var(--emerald-glow);
+      margin-bottom: 11px;
     }
 
     .input {
       width: 100%;
-      padding: 11px 12px;
+      padding: 12px 14px;
       margin-bottom: 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(168, 85, 247, 0.3);
-      background: rgba(0, 0, 0, 0.45);
-      color: #fff;
-      font-size: 0.9rem;
+      border-radius: 11px;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      background: rgba(4, 9, 12, 0.82);
+      color: #ffffff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.88rem;
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .input:focus {
-      border-color: var(--primary);
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
     }
 
     .btn-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    button {
-      flex: 1;
-      padding: 11px 14px;
-      border: none;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #9333ea, #c026d3);
-      color: #fff;
-    }
-
-    .btn-danger {
-      background: rgba(225, 29, 72, 0.22);
-      color: #fecdd3;
-      border: 1px solid rgba(225, 29, 72, 0.5);
-    }
-
-    .btn-send {
+    .btn {
       width: 100%;
-      background: linear-gradient(135deg, #7e22ce, #e11d48);
-      color: #fff;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: none;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
 
-    button:active {
-      transform: scale(0.98);
+    .btn:active { transform: scale(0.98); }
+
+    .btn-prism {
+      background: linear-gradient(135deg, #059669 0%, #7c3aed 55%, #d97706 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-stop {
+      background: rgba(251, 113, 133, 0.15);
+      color: #fecdd3;
+      border: 1px solid rgba(251, 113, 133, 0.45);
+    }
+
+    /* Separate Pairing Code Box */
+    .code-vault {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.13), rgba(15, 27, 34, 0.88));
+      border: 1px solid var(--border-accent);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.12);
+    }
+
+    .vault-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .vault-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      color: var(--amber-glow);
+    }
+
+    .copy-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald-glow);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .code-box {
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 10px;
-      text-align: center;
-      background: rgba(168, 85, 247, 0.14);
-      border: 1px dashed rgba(192, 132, 252, 0.6);
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1.15rem;
-      letter-spacing: 3px;
-      color: #f5d0fe;
-      display: none;
+      min-height: 58px;
+      border-radius: 12px;
+      background: rgba(4, 8, 11, 0.86);
+      border: 1px dashed rgba(245, 158, 11, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(245, 158, 11, 0.55);
     }
 
+    .code-box.idle {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      color: #94a3b8;
+      text-shadow: none;
+    }
+
+    /* Separate Logs Box */
     .logs {
-      height: 160px;
+      height: 175px;
       overflow-y: auto;
-      padding: 10px;
-      border-radius: 10px;
-      background: rgba(0, 0, 0, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.78rem;
-      line-height: 1.45;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(3, 6, 9, 0.92);
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      line-height: 1.5;
     }
 
-    .log-item { margin-bottom: 6px; word-break: break-word; }
+    .log-line { margin-bottom: 5px; word-break: break-word; }
     .log-info { color: #cbd5e1; }
-    .log-success { color: #86efac; }
+    .log-success { color: var(--emerald-glow); }
     .log-error { color: #fda4af; }
   </style>
 </head>
 <body>
-  <div class="bg-wallpaper"></div>
-  <div class="reiatsu-aura"></div>
+  <div class="bg-scene"></div>
+  <div class="mesh-lines"></div>
 
-  <div class="panel">
-    <div class="header">
-      <div class="title">L3V1 CONTROL</div>
-      <div class="subtitle">KYOKA SUIGETSU // DASHBOARD</div>
+  <div id="preloader">
+    <div class="prism-loader">
+      <div class="halo-ring"></div>
+      <div class="halo-ring inner"></div>
+      <div class="levi-monogram">LEVI</div>
     </div>
+    <div class="loader-title">LEVI // KYOKA SUIGETSU</div>
+    <div class="loader-track"><span></span></div>
+  </div>
 
-    <div class="status-bar">
-      <div>Number: <strong id="connNumber">Not Connected</strong></div>
-      <span id="statusBadge" class="badge">Offline</span>
-    </div>
+  <audio id="bgAudio" loop preload="auto">
+    <source src="https://files.catbox.moe/9s4r2m.mp3" type="audio/mpeg" />
+  </audio>
 
-    <div class="section">
-      <div class="section-title">1. AUTH & WHATSAPP PAIRING</div>
-      <input id="passwordInput" class="input" type="password" placeholder="Master Password (LEVI)" />
-      <input id="phoneInput" class="input" type="text" placeholder="WhatsApp Number with country code (e.g. 919876543210)" />
-      <div class="btn-row">
-        <button class="btn-primary" onclick="pairBot()">Generate Pairing Code</button>
-        <button class="btn-danger" onclick="stopBot()">Logout</button>
+  <div class="container">
+    <main class="panel">
+      <header class="header">
+        <h1 class="brand-name">LEVI CONTROL</h1>
+        <div class="brand-sub">EMERALD PRISM // BOT GATEWAY</div>
+      </header>
+
+      <div class="vibe-strip">
+        <div class="vibe-left">
+          <div id="eqWave" class="bars">
+            <i></i><i></i><i></i><i></i>
+          </div>
+          <div class="track-info">
+            <div class="track-name">Lay All Your Love On Me</div>
+            <div id="audioNote" class="track-sub">Tap Play for Background Vibe</div>
+          </div>
+        </div>
+        <button id="audioToggle" class="vibe-btn" type="button" onclick="toggleAudio()">PLAY</button>
       </div>
-      <div id="pairingCodeBox" class="code-box"></div>
-    </div>
 
-    <div class="section">
-      <div class="section-title">2. REMOTE MESSAGE / COMMAND</div>
-      <input id="targetInput" class="input" type="text" placeholder="Target Number or JID (e.g. 919876543210)" />
-      <input id="msgInput" class="input" type="text" placeholder="Message or command (e.g. !ping or Hello)" />
-      <button class="btn-send" onclick="sendMsg()">Send Message</button>
-    </div>
+      <div class="status-row">
+        <div>Number: <strong id="connNum">Not Connected</strong></div>
+        <span id="statusBadge" class="badge">Offline</span>
+      </div>
 
-    <div class="section">
-      <div class="section-title">3. LIVE SYSTEM LOGS</div>
-      <div id="logsBox" class="logs"></div>
-    </div>
+      <section class="card">
+        <div class="card-title">1. AUTH &amp; WHATSAPP PAIRING</div>
+        <input id="passInput" class="input" type="password" autocomplete="off" placeholder="Enter Password" />
+        <input id="phoneInput" class="input" type="text" placeholder="WhatsApp Number with country code (e.g. 919876543210)" />
+        <div class="btn-row">
+          <button class="btn btn-prism" type="button" onclick="pairNow()">Generate Pairing Code</button>
+          <button class="btn btn-stop" type="button" onclick="logoutNow()">Logout</button>
+        </div>
+      </section>
+
+      <section class="code-vault">
+        <div class="vault-head">
+          <span class="vault-label">2. PAIRING CODE VAULT</span>
+          <button class="copy-btn" type="button" onclick="copyCode()">Copy Code</button>
+        </div>
+        <div id="codeDisplay" class="code-box idle">Pairing code will appear here...</div>
+      </section>
+
+      <section class="card" style="margin-bottom: 0;">
+        <div class="card-title">3. LIVE SYSTEM LOGS</div>
+        <div id="logBox" class="logs"></div>
+      </section>
+    </main>
   </div>
 
   <script>
     const socket = io();
     const statusBadge = document.getElementById('statusBadge');
-    const connNumber = document.getElementById('connNumber');
-    const pairingCodeBox = document.getElementById('pairingCodeBox');
-    const logsBox = document.getElementById('logsBox');
+    const connNum = document.getElementById('connNum');
+    const codeDisplay = document.getElementById('codeDisplay');
+    const logBox = document.getElementById('logBox');
+    const bgAudio = document.getElementById('bgAudio');
+    const audioToggle = document.getElementById('audioToggle');
+    const audioNote = document.getElementById('audioNote');
+    const eqWave = document.getElementById('eqWave');
 
-    function addLog(type, text) {
-      const div = document.createElement('div');
-      div.className = `log-item log-${type || 'info'}`;
-      div.textContent = text;
-      logsBox.appendChild(div);
-      logsBox.scrollTop = logsBox.scrollHeight;
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('preloader').classList.add('hide');
+      }, 950);
+    });
+
+    async function toggleAudio(forcePlay = false) {
+      if (!forcePlay && !bgAudio.paused) {
+        bgAudio.pause();
+        audioToggle.textContent = 'PLAY';
+        audioNote.textContent = 'Paused • Lay All Your Love On Me';
+        eqWave.classList.remove('active');
+        return;
+      }
+      try {
+        await bgAudio.play();
+        audioToggle.textContent = 'PAUSE';
+        audioNote.textContent = 'Playing • Lay All Your Love On Me';
+        eqWave.classList.add('active');
+      } catch {
+        audioNote.textContent = 'Tap PLAY again if blocked';
+      }
     }
 
-    function getAuth() {
-      return document.getElementById('passwordInput').value.trim();
+    document.addEventListener('pointerdown', () => {
+      if (bgAudio.paused) toggleAudio(true);
+    }, { once: true });
+
+    function writeLog(type, text) {
+      const line = document.createElement('div');
+      line.className = `log-line log-${type || 'info'}`;
+      line.textContent = text;
+      logBox.appendChild(line);
+      logBox.scrollTop = logBox.scrollHeight;
     }
 
-    function pairBot() {
-      const password = getAuth();
+    function pairNow() {
+      toggleAudio(true);
+      const password = document.getElementById('passInput').value.trim();
       const phone = document.getElementById('phoneInput').value.trim();
       if (!password || !phone) {
-        return addLog('error', '⚠️ Password aur WhatsApp number dono daalo.');
+        return writeLog('error', '⚠️ Password aur WhatsApp number dono daalo.');
       }
-      pairingCodeBox.style.display = 'none';
+      codeDisplay.textContent = 'Generating code...';
+      codeDisplay.classList.add('idle');
       socket.emit('start_bot', { password, phone });
     }
 
-    function stopBot() {
-      const password = getAuth();
+    function logoutNow() {
+      toggleAudio(true);
+      const password = document.getElementById('passInput').value.trim();
       if (!password) {
-        return addLog('error', '⚠️ Master Password daalo.');
+        return writeLog('error', '⚠️ Password daalo.');
       }
-      pairingCodeBox.style.display = 'none';
+      codeDisplay.textContent = 'Pairing code will appear here...';
+      codeDisplay.classList.add('idle');
       socket.emit('stop_bot', { password });
     }
 
-    function sendMsg() {
-      const password = getAuth();
-      const targetId = document.getElementById('targetInput').value.trim();
-      const commandText = document.getElementById('msgInput').value.trim();
-      if (!password || !targetId || !commandText) {
-        return addLog('error', '⚠️ Password, Target aur Message teeno bharo.');
+    function copyCode() {
+      const code = codeDisplay.textContent.trim();
+      if (!code || codeDisplay.classList.contains('idle')) {
+        return writeLog('error', '⚠️ Copy karne ke liye pehle pairing code generate karo.');
       }
-      socket.emit('send_command', { password, targetId, commandText });
+      navigator.clipboard?.writeText(code).then(() => {
+        writeLog('success', `📋 Pairing code copied: ${code}`);
+      }).catch(() => {
+        writeLog('info', `🔑 Code: ${code}`);
+      });
     }
 
     socket.on('status_update', (state) => {
-      connNumber.textContent = state.connectedNumber || 'Not Connected';
+      connNum.textContent = state.connectedNumber || 'Not Connected';
       if (state.status === 'Online') {
         statusBadge.textContent = 'Online';
         statusBadge.classList.add('online');
@@ -317,12 +633,12 @@
     });
 
     socket.on('pairing_code', (code) => {
-      pairingCodeBox.textContent = code;
-      pairingCodeBox.style.display = 'block';
+      codeDisplay.textContent = code;
+      codeDisplay.classList.remove('idle');
     });
 
     socket.on('log', (data) => {
-      addLog(data.type, data.msg);
+      writeLog(data.type, data.msg);
     });
   </script>
 </body>
